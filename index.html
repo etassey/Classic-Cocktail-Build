@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classic Cocktail Build</title>
+<style>
+:root { --ink:#0F172A; --muted:#475569; --line:#CBD5E1; --bg:#F8FAFC; --card:#FFFFFF; --accent:#1F4E79; --ok:#1B5E3B; --okbg:#E6F4EC; --bad:#8A1F1F; --badbg:#FBEAEA; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); line-height:1.5; }
+main { max-width:60rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
+h1 { font-size:1.75rem; margin:0 0 .25rem; }
+h2 { font-size:1.35rem; margin:0 0 .25rem; }
+h3 { font-size:1rem; margin:.75rem 0 .4rem; }
+.lede { color:var(--muted); margin:0 0 1rem; }
+.score { font-weight:700; font-size:1.1rem; margin:0 0 1rem; }
+.tabs { display:flex; flex-wrap:wrap; gap:.5rem; padding:0; margin:0 0 1.25rem; list-style:none; }
+.tabs button { min-height:2.75rem; padding:.5rem .9rem; border:2px solid var(--line); background:var(--card); border-radius:.5rem; font:inherit; cursor:pointer; color:var(--ink); }
+.tabs button[aria-current="true"] { border-color:var(--accent); background:var(--accent); color:#fff; }
+button:focus-visible, input:focus-visible { outline:3px solid #B0652B; outline-offset:2px; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:.75rem; padding:1.25rem; margin-bottom:1.5rem; }
+fieldset { border:1px solid var(--line); border-radius:.5rem; margin:1rem 0 0; padding:.75rem 1rem 1rem; min-width:0; }
+legend { font-weight:700; padding:0 .4rem; }
+.hint { color:var(--muted); font-size:.9rem; margin:0 0 .5rem; }
+.opts { display:grid; grid-template-columns:repeat(auto-fill, minmax(13rem,1fr)); gap:.4rem .75rem; }
+.opts label { display:flex; align-items:center; gap:.5rem; min-height:2.5rem; padding:.2rem .4rem; border-radius:.4rem; cursor:pointer; }
+.opts label:hover { background:#EEF2F7; }
+.opts input { width:1.25rem; height:1.25rem; flex:none; }
+.actions { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:1.25rem; }
+.btn { min-height:2.75rem; padding:.5rem 1.2rem; font:inherit; font-weight:700; border-radius:.5rem; border:2px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+.btn.secondary { background:#fff; color:var(--accent); }
+.result { margin-top:1rem; }
+.msg { border-radius:.5rem; padding:.75rem 1rem; border:1px solid; margin:0 0 .5rem; }
+.msg.ok { background:var(--okbg); border-color:var(--ok); color:var(--ok); }
+.msg.bad { background:var(--badbg); border-color:var(--bad); color:var(--bad); }
+.msg.info { background:#EEF2F7; border-color:var(--line); color:var(--ink); }
+.result ul { margin:.25rem 0 0; padding-left:1.25rem; }
+.layout { display:grid; gap:1rem; }
+.viz { background:#F1F5F9; border:1px solid var(--line); border-radius:.75rem; padding:.75rem; align-self:start; }
+.viz h3 { margin:0 0 .5rem; }
+.viz svg { display:block; width:100%; max-width:14rem; height:auto; margin:0 auto; }
+.viz ul { margin:.5rem 0 0; padding-left:1.1rem; font-size:.9rem; }
+@media (min-width:48rem) { .layout { grid-template-columns:16rem 1fr; } .viz { position:sticky; top:1rem; } }
+.steplist { list-style:none; margin:0; padding:0; display:grid; gap:.4rem; counter-reset:s; }
+.steplist li { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; border:1px solid var(--line); border-radius:.4rem; padding:.4rem .5rem; background:#fff; counter-increment:s; }
+.steplist li::before { content:counter(s) "."; font-weight:700; min-width:1.5rem; }
+.steplist .t { flex:1 1 12rem; }
+.mini { min-height:2.5rem; min-width:2.5rem; padding:.2rem .6rem; font:inherit; border:2px solid var(--accent); background:#fff; color:var(--accent); border-radius:.4rem; cursor:pointer; }
+.mini:disabled { border-color:#94A3B8; color:#595959; cursor:not-allowed; }
+.namefield { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin:.5rem 0 1rem; }
+.namefield input { min-height:2.75rem; padding:.3rem .6rem; font:inherit; border:2px solid #64748B; border-radius:.4rem; min-width:14rem; }
+table { border-collapse:collapse; width:100%; margin:.5rem 0 1rem; }
+caption { text-align:left; font-weight:700; padding:.25rem 0; }
+th, td { border:1px solid var(--line); padding:.4rem .6rem; text-align:left; }
+td.num, th.num { text-align:right; }
+thead th { background:#EEF2F7; }
+.printonly { display:none; }
+@media print {
+  body { background:#fff; }
+  main > *:not(#report) { display:none !important; }
+  #report { border:none; padding:0; display:block !important; }
+  #report .noprint, .noprint { display:none !important; }
+  .printonly { display:block; }
+  .panel { border:none; }
+}
+
+</style>
+</head>
+<body>
+<main>
+  <h1>Classic Cocktail Build</h1>
+  <p class="lede">Build each classic drink the proper way. Choose the spirit, ingredients and modifiers, tools, technique, serving glass, ice, and garnish, then put the build steps in order. The activity is worth 100 points, 20 per drink. Wrong answers cost points but you can still earn partial credit, and every time you press Check after the first one on a drink costs 2 points. Only press Check when you are ready.</p>
+  <p class="score" id="score" role="status"></p>
+  <nav aria-label="Choose a cocktail"><ul class="tabs" id="tabs"></ul></nav>
+  <section class="panel" id="panel" aria-labelledby="drinkTitle"></section>
+
+  <section class="panel" id="report" aria-labelledby="reportTitle">
+    <h2 id="reportTitle">Score report</h2>
+    <div class="namefield noprint">
+      <label for="studentName">Your name</label>
+      <input id="studentName" type="text" autocomplete="name">
+    </div>
+    <p>Student: <strong id="nameOut"></strong><br>Date: <span id="dateOut"></span></p>
+    <table id="reportTable"></table>
+    <p class="noprint hint">When you are finished, press the button, then choose "Save as PDF" as the printer in the window that opens. Submit the PDF.</p>
+    <p class="noprint"><button class="btn" id="print" type="button">Save score as PDF</button></p>
+  </section>
+
+  <p class="noprint"><button class="btn secondary" id="reset" type="button">Reset all progress</button></p>
+</main>
+<script>
+/* ============ DATA: edit this file to change items, answers, and points ============ */
+
+const ITEMS = {
+  spirit: [["bourbon","Bourbon"],["rye","Rye whiskey"],["gin","Gin"],["vodka","Vodka"],["tequila","Blanco tequila"],["rum","Light rum"],["brandy","Brandy"]],
+  ingredients: [["sugar","Sugar cube"],["simple","Simple syrup"],["agave","Agave nectar"],["angostura","Angostura bitters"],["obitters","Orange bitters"],["dryv","Dry vermouth"],["sweetv","Sweet vermouth"],["lemon","Fresh lemon juice"],["lime","Fresh lime juice"],["triple","Orange liqueur (triple sec)"],["eggwhite","Egg white"],["soda","Club soda"],["cola","Cola"],["cream","Cream"],["water","Splash of water"]],
+  tools: [["jigger","Jigger"],["shaker","Cocktail shaker"],["mixing","Mixing glass"],["spoon","Bar spoon"],["hawthorne","Hawthorne strainer (with spring)"],["julep","Julep strainer"],["fine","Fine strainer"],["muddler","Muddler"],["juicer","Citrus juicer"],["blender","Blender"],["peeler","Peeler"]],
+  method: [["stir","Stir"],["shake","Shake"]],
+  glass: [["rocks","Rocks (old fashioned) glass"],["martini","Martini glass"],["coupe","Coupe"],["nick","Nick & Nora glass"],["margarita","Margarita glass"],["highball","Highball glass"],["collins","Collins glass"],["flute","Champagne flute"],["wine","Wine glass"],["shot","Shot glass"]],
+  ice: [["large","Large cube"],["cubes","Standard cubes"],["crushed","Crushed ice"],["none","No ice in the glass (served up)"]],
+  garnish: [["orange","Orange peel"],["twist","Lemon twist"],["lemonwheel","Lemon wheel"],["limewheel","Lime wheel"],["olives","Olives"],["cherry","Cocktail cherry"],["salt","Salt rim"],["sugarrim","Sugar rim"],["mint","Mint sprig"],["cucumber","Cucumber slice"]]
+};
+
+/* pts = points each category is worth per drink. Must add up to 20 (5 drinks x 20 = 100). */
+const CATS = [
+  {key:"spirit",      title:"Base spirit",             type:"radio",    pts:2, hint:"Pick one."},
+  {key:"ingredients", title:"Ingredients / modifiers", type:"checkbox", pts:4, hint:"Select everything that goes in the drink besides the spirit."},
+  {key:"tools",       title:"Tools",                   type:"checkbox", pts:3, hint:"Select every tool needed for a proper build, including for the garnish."},
+  {key:"method",      title:"Technique",               type:"radio",    pts:2, hint:"Shake or stir?"},
+  {key:"glass",       title:"Serving glassware",       type:"radio",    pts:2, hint:"Pick one."},
+  {key:"ice",         title:"Ice in the serving glass",type:"radio",    pts:2, hint:"The ice the drink is served over, not the ice used in the shaker or mixing glass."},
+  {key:"garnish",     title:"Garnish",                 type:"checkbox", pts:2, hint:"Select what finishes the drink."}
+];
+const ORDER_PTS = 3;               /* points for the build order */
+const RETRY_DEDUCTION = 2;         /* points lost for each re-check after the first */
+
+/* ---- Rules ----
+   req: list of groups; each group needs at least one of its ids.
+   opt: extra ids that are allowed but not required.
+   A rule can be a function of the student's picks (p).
+   Garnishes "orange" and "twist" automatically require the peeler (see app.js). */
+const RECIPES = [
+ { id:"oldfashioned", name:"Old Fashioned",
+   blurb:"Whiskey, sugar, and bitters, built right in the glass and served over one large cube.",
+   spirit:{req:[["bourbon","rye"]]},
+   ingredients:{req:[["sugar","simple"],["angostura"]], opt:["water"]},
+   tools: p => ({req:[["jigger"],["spoon"]].concat((p.ingredients||[]).includes("sugar") ? [["muddler"]] : []), opt:["muddler"]}),
+   method:{req:[["stir"]]},
+   glass:{req:[["rocks"]]},
+   ice:{req:[["large"]], opt:[]},
+   garnish:{req:[["orange"]], opt:["cherry"]},
+   steps:[
+     "Add the sugar (or syrup), bitters, and a splash of water to the rocks glass",
+     "Muddle or stir in the glass until the sugar dissolves",
+     "Add the whiskey to the rocks glass",
+     "Add one large cube to the rocks glass",
+     "Stir with the bar spoon in the glass for about 20 seconds",
+     "Express an orange peel over the drink and garnish"
+   ],
+   why:"It is built right in the rocks glass, so no mixing glass or strainer is needed. It is stirred, never shaken, and served over one large cube that melts slowly. A sugar cube needs a muddler, and an orange peel needs a peeler." },
+ { id:"martini", name:"Martini",
+   blurb:"Gin and dry vermouth, stirred and served up.",
+   spirit:{req:[["gin"]]},
+   ingredients:{req:[["dryv"]], opt:["obitters"]},
+   tools:{req:[["jigger"],["mixing"],["spoon"],["hawthorne","julep"]], opt:[]},
+   method:{req:[["stir"]]},
+   glass:{req:[["martini","coupe","nick"]]},
+   ice:{req:[["none"]], opt:[]},
+   garnish:{req:[["olives","twist"]], opt:[]},
+   steps:[
+     "Chill the serving glass with ice water or the freezer",
+     "Add the gin and dry vermouth to the mixing glass",
+     "Add ice to the mixing glass",
+     "Stir with the bar spoon in the mixing glass until well chilled, about 30 seconds",
+     "Empty the serving glass and strain the drink into it",
+     "Garnish with olives or a lemon twist"
+   ],
+   why:"A drink made only of spirits is built and stirred in a mixing glass with ice, then strained into a chilled stemmed glass with no ice. Shaking would over-dilute and cloud it. A lemon twist needs a peeler." },
+ { id:"whiskeysour", name:"Whiskey Sour",
+   blurb:"Whiskey, lemon, sugar, and egg white for a silky foam.",
+   spirit:{req:[["bourbon","rye"]]},
+   ingredients:{req:[["lemon"],["simple"],["eggwhite"]], opt:["angostura"]},
+   tools:{req:[["jigger"],["shaker"],["hawthorne"]], opt:["fine","juicer"]},
+   method:{req:[["shake"]]},
+   glass:{req:[["rocks","coupe"]]},
+   ice: p => (p.glass||[]).includes("coupe") ? {req:[["none"]], opt:[]} : {req:[["large","cubes"]], opt:[]},
+   garnish:{req:[["lemonwheel","cherry","orange"]], opt:["lemonwheel","cherry","orange"]},
+   steps:[
+     "Add the whiskey, lemon juice, simple syrup, and egg white to the shaker with no ice",
+     "Add the Hawthorne spring to the shaker and dry shake to emulsify the egg white",
+     "Remove the spring and add ice to the shaker",
+     "Shake again until well chilled (wet shake)",
+     "Strain with the Hawthorne strainer into the serving glass (over fresh ice if on the rocks)",
+     "Garnish with a lemon wheel or cherry"
+   ],
+   why:"Citrus and egg white call for shaking. The egg white needs a dry shake first, with the Hawthorne spring in the shaker, to build foam. Then you add ice and shake again, and strain into the glass. Never reuse the shaker ice in the glass." },
+ { id:"manhattan", name:"Manhattan",
+   blurb:"Whiskey, sweet vermouth, and bitters, stirred and served up.",
+   spirit:{req:[["rye","bourbon"]]},
+   ingredients:{req:[["sweetv"],["angostura"]], opt:[]},
+   tools:{req:[["jigger"],["mixing"],["spoon"],["hawthorne","julep"]], opt:[]},
+   method:{req:[["stir"]]},
+   glass:{req:[["coupe","nick","martini"]]},
+   ice:{req:[["none"]], opt:[]},
+   garnish:{req:[["cherry"]], opt:["orange"]},
+   steps:[
+     "Chill the serving glass with ice water or the freezer",
+     "Add the whiskey, sweet vermouth, and bitters to the mixing glass",
+     "Add ice to the mixing glass",
+     "Stir with the bar spoon in the mixing glass until well chilled, about 30 seconds",
+     "Empty the serving glass and strain the drink into it",
+     "Garnish with a cocktail cherry"
+   ],
+   why:"No juice or cream, so it is built and stirred in a mixing glass, then strained into a chilled stemmed glass with no ice. Sweet vermouth, not dry, is what makes it a Manhattan." },
+ { id:"margarita", name:"Margarita",
+   blurb:"Tequila, lime, and orange liqueur, shaken hard.",
+   spirit:{req:[["tequila"]]},
+   ingredients:{req:[["lime"],["triple"]], opt:["agave"]},
+   tools:{req:[["jigger"],["shaker"],["hawthorne"]], opt:["fine","juicer"]},
+   method:{req:[["shake"]]},
+   glass:{req:[["margarita","rocks"]]},
+   ice: p => (p.glass||[]).includes("margarita") ? {req:[["none"]], opt:[]} : {req:[["cubes","large"]], opt:[]},
+   garnish:{req:[["limewheel"]], opt:["salt"]},
+   steps:[
+     "Prepare the serving glass (salt the rim if desired)",
+     "Add the tequila, lime juice, and orange liqueur to the shaker",
+     "Add ice to the shaker",
+     "Shake hard for 10 to 15 seconds",
+     "Strain with the Hawthorne strainer into the serving glass (over fresh ice if on the rocks)",
+     "Garnish with a lime wheel"
+   ],
+   why:"Fresh lime juice means a hard shake with ice in the shaker, then a strain into a margarita glass (no ice) or over fresh ice in a rocks glass. A salt rim is optional." }
+];
+
+/* ============ APP LOGIC (needs data.js loaded first) ============ */
+const KEY = "classicCocktailBuild.v2";
+const TOTAL_PTS = RECIPES.length * (CATS.reduce((a, c) => a + c.pts, 0) + ORDER_PTS);
+let state = { current:0, picks:{}, orders:{}, best:{}, attempts:{}, sig:{}, name:"" };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) state = Object.assign(state, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const r1 = x => Math.round(x * 10) / 10;
+const nameOf = (cat, id) => { const f = ITEMS[cat].find(i => i[0] === id); return f ? f[1] : id; };
+const cur = () => RECIPES[state.current];
+
+function totalScore() { return r1(RECIPES.reduce((a, r) => a + (state.best[r.id] ? state.best[r.id].net : 0), 0)); }
+
+/* ---------- Tabs and score ---------- */
+function renderTabs() {
+  const ul = document.getElementById("tabs");
+  ul.innerHTML = "";
+  RECIPES.forEach((r, i) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    const b2 = state.best[r.id];
+    b.textContent = r.name + (b2 ? " (" + b2.net + "/" + drinkMax() + ")" : "");
+    if (i === state.current) b.setAttribute("aria-current", "true");
+    b.addEventListener("click", () => { state.current = i; save(); render(); });
+    li.appendChild(b); ul.appendChild(li);
+  });
+  document.getElementById("score").textContent = "Score: " + totalScore() + " / " + TOTAL_PTS + " points";
+}
+function drinkMax() { return CATS.reduce((a, c) => a + c.pts, 0) + ORDER_PTS; }
+
+/* ---------- Build order ---------- */
+function getOrder(r) {
+  if (!state.orders[r.id] || state.orders[r.id].length !== r.steps.length) {
+    const n = r.steps.length;
+    const perm = n === 6 ? [2, 4, 0, 5, 1, 3] : r.steps.map((_, i) => n - 1 - i);
+    state.orders[r.id] = perm;
+  }
+  return state.orders[r.id];
+}
+function renderSteps(focusPos, dir) {
+  const r = cur(), order = getOrder(r), ol = document.getElementById("steps");
+  ol.innerHTML = "";
+  order.forEach((stepIdx, pos) => {
+    const li = document.createElement("li");
+    const t = r.steps[stepIdx];
+    li.innerHTML = '<span class="t">' + esc(t) + '</span>' +
+      '<button type="button" class="mini" data-pos="' + pos + '" data-dir="-1" aria-label="Move up: ' + esc(t) + '"' + (pos === 0 ? " disabled" : "") + '>&#8593; Up</button>' +
+      '<button type="button" class="mini" data-pos="' + pos + '" data-dir="1" aria-label="Move down: ' + esc(t) + '"' + (pos === order.length - 1 ? " disabled" : "") + '>&#8595; Down</button>';
+    ol.appendChild(li);
+  });
+  ol.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const p = +b.dataset.pos, d = +b.dataset.dir, q = p + d;
+    const o = getOrder(r);
+    [o[p], o[q]] = [o[q], o[p]];
+    save(); renderSteps(q, d);
+  }));
+  if (focusPos !== undefined) {
+    let target = ol.querySelector('button[data-pos="' + focusPos + '"][data-dir="' + dir + '"]:not([disabled])') ||
+                 ol.querySelector('button[data-pos="' + focusPos + '"]:not([disabled])');
+    if (target) target.focus();
+  }
+}
+
+/* ---------- Glass picture ---------- */
+const STEM = "M60 88 V122 M40 124 H80";
+const GLASS = {
+  rocks:{body:"M25 40 L95 40 L90 118 L30 118 Z", top:55},
+  highball:{body:"M40 15 L80 15 L76 120 L44 120 Z", top:40},
+  collins:{body:"M42 8 L78 8 L75 120 L45 120 Z", top:30},
+  martini:{body:"M15 30 L105 30 L60 85 Z", stem:"M60 85 V122 M40 124 H80", top:40},
+  coupe:{body:"M18 32 Q20 82 60 86 Q100 82 102 32 Z", stem:STEM, top:44},
+  nick:{body:"M30 32 Q30 82 60 86 Q90 82 90 32 Z", stem:STEM, top:44},
+  margarita:{body:"M10 30 H110 Q106 60 62 66 Q14 60 10 30 Z", stem:"M60 66 V122 M40 124 H80", top:40},
+  flute:{body:"M48 15 H72 L70 90 Q60 94 50 90 Z", stem:"M60 94 V122 M42 124 H78", top:30},
+  wine:{body:"M30 30 Q28 82 60 88 Q92 82 90 30 Z", stem:STEM, top:55},
+  shot:{body:"M42 70 H78 L75 120 H45 Z", top:85}
+};
+const GARN_COLOR = {cherry:"#B3261E", olives:"#6B7F2A", lemonwheel:"#E6C84A", limewheel:"#7FB04A", orange:"#E08A2B", twist:"#E6C84A", mint:"#3D7A5C", cucumber:"#9CC27A"};
+
+function liquidColor(p) {
+  const ing = p.ingredients || [], sp = p.spirit || [];
+  if (ing.includes("sweetv")) return "#9B3D2E";
+  if (ing.includes("lime")) return "#CFE08A";
+  if (ing.includes("lemon")) return "#E8CF6A";
+  if (sp.includes("bourbon") || sp.includes("rye") || sp.includes("brandy")) return "#B8742A";
+  if (sp.length || ing.length) return "#DCE9F2";
+  return "none";
+}
+function drawViz(p) {
+  const g = GLASS[(p.glass || [])[0]];
+  const box = document.getElementById("viz");
+  if (!box) return;
+  const lines = [];
+  CATS.forEach(c => {
+    const sel = (p[c.key] || []).map(id => nameOf(c.key, id));
+    if (sel.length) lines.push("<li><strong>" + c.title + ":</strong> " + sel.map(esc).join(", ") + "</li>");
+  });
+  let svg = "";
+  if (!g) {
+    svg = '<svg viewBox="0 0 120 140" role="img" aria-label="No glass chosen yet"><text x="60" y="75" text-anchor="middle" font-size="9" fill="#475569">Choose a glass</text></svg>';
+  } else {
+    const col = liquidColor(p), ice = (p.ice || [])[0], garn = p.garnish || [];
+    let inner = "";
+    if (col !== "none") {
+      inner += '<rect x="0" y="' + g.top + '" width="120" height="140" fill="' + col + '"/>';
+      if ((p.ingredients || []).includes("eggwhite")) inner += '<rect x="0" y="' + g.top + '" width="120" height="7" fill="#FFF8E7"/>';
+    }
+    if (ice === "large") inner += '<rect x="42" y="' + (g.top + 6) + '" width="34" height="34" rx="3" fill="#F8FAFC" stroke="#64748B"/>';
+    if (ice === "cubes") [[36,0],[56,10],[46,30]].forEach(a => inner += '<rect x="' + a[0] + '" y="' + (g.top + 4 + a[1]) + '" width="18" height="18" rx="2" fill="#F8FAFC" stroke="#64748B"/>');
+    if (ice === "crushed") for (let i = 0; i < 22; i++) inner += '<circle cx="' + (30 + (i * 37) % 60) + '" cy="' + (g.top + 5 + (i * 23) % 50) + '" r="4" fill="#F8FAFC" stroke="#64748B"/>';
+    let gar = "";
+    garn.filter(x => GARN_COLOR[x]).forEach((x, i) => gar += '<circle cx="' + (28 + i * 16) + '" cy="10" r="6" fill="' + GARN_COLOR[x] + '" stroke="#0F172A"/>');
+    svg = '<svg viewBox="0 0 120 140" role="img" aria-label="Drawing of your drink in the chosen glass. Details are listed below.">' +
+      '<defs><clipPath id="gl"><path d="' + g.body + '"/></clipPath></defs>' +
+      '<g clip-path="url(#gl)">' + inner + '</g>' +
+      '<path d="' + g.body + '" fill="none" stroke="#1F4E79" stroke-width="2.5" stroke-linejoin="round"/>' +
+      (g.stem ? '<path d="' + g.stem + '" fill="none" stroke="#1F4E79" stroke-width="2.5" stroke-linecap="round"/>' : "") + gar + '</svg>';
+  }
+  box.innerHTML = svg + (lines.length ? "<ul>" + lines.join("") + "</ul>" : '<p class="empty hint">Make choices to see your build here.</p>');
+}
+
+/* ---------- Panel ---------- */
+function renderPanel() {
+  const r = cur(), picks = state.picks[r.id] || {};
+  const p = document.getElementById("panel");
+  let html = '<h2 id="drinkTitle">' + esc(r.name) + '</h2><p class="lede">' + esc(r.blurb) + ' (' + drinkMax() + ' points)</p>' +
+    '<div class="layout"><aside class="viz" aria-label="Your build in the glass"><h3>Your build</h3><div id="viz"></div></aside><div class="form">';
+  CATS.forEach(c => {
+    html += '<fieldset><legend>' + c.title + ' (' + c.pts + ' pts)</legend><p class="hint">' + c.hint + '</p><div class="opts">';
+    ITEMS[c.key].forEach(([id, label]) => {
+      const checked = (picks[c.key] || []).includes(id) ? " checked" : "";
+      html += '<label><input type="' + c.type + '" name="' + c.key + '" value="' + id + '"' + checked + '> ' + esc(label) + '</label>';
+    });
+    html += '</div></fieldset>';
+  });
+  html += '<fieldset><legend>Build order (' + ORDER_PTS + ' pts)</legend><p class="hint">Put the steps in the order you would do them. Pay attention to which container each step happens in.</p><ol class="steplist" id="steps"></ol></fieldset>';
+  html += '<div class="actions"><button class="btn" id="check" type="button">Check my build</button>' +
+          '<button class="btn secondary" id="clear" type="button">Clear this drink</button></div>' +
+          '<div class="result" id="result" role="status" aria-live="polite"></div></div></div>';
+  p.innerHTML = html;
+  document.getElementById("check").addEventListener("click", check);
+  document.getElementById("clear").addEventListener("click", () => {
+    if (!confirm("Clear this drink? Your saved score for it will also be removed.")) return;
+    [state.picks, state.orders, state.best, state.attempts, state.sig].forEach(o => delete o[r.id]);
+    save(); render();
+  });
+  p.querySelectorAll("input").forEach(inp => inp.addEventListener("change", collect));
+  renderSteps();
+  drawViz(picks);
+}
+
+function collect() {
+  const picks = {};
+  CATS.forEach(c => { picks[c.key] = [...document.querySelectorAll('input[name="' + c.key + '"]:checked')].map(i => i.value); });
+  state.picks[cur().id] = picks;
+  save(); drawViz(picks);
+  return picks;
+}
+
+/* ---------- Grading ---------- */
+function ruleFor(r, key, picks) {
+  let rule = typeof r[key] === "function" ? r[key](picks) : r[key];
+  if (key === "tools" && (picks.garnish || []).some(g => g === "orange" || g === "twist")) {
+    rule = { req: rule.req.concat([["peeler"]]), opt: rule.opt || [] };
+  }
+  return rule;
+}
+function gradeCat(r, c, picks) {
+  const sel = picks[c.key] || [], rule = ruleFor(r, c.key, picks);
+  const allowed = new Set([].concat(...rule.req, rule.opt || []));
+  const needed = rule.req.length;
+  const hits = rule.req.filter(g => g.some(id => sel.includes(id))).length;
+  const wrong = sel.filter(id => !allowed.has(id)).length;
+  const frac = Math.max(0, (hits - wrong) / needed);
+  return { title:c.title, earned:c.pts * frac, max:c.pts, missing:needed - hits, wrong };
+}
+function gradeOrder(r) {
+  const o = getOrder(r), right = o.filter((s, i) => s === i).length;
+  return { title:"Build order", earned:ORDER_PTS * right / o.length, max:ORDER_PTS, missing:o.length - right, wrong:0, order:true };
+}
+
+function check() {
+  const r = cur(), picks = collect();
+  const results = CATS.map(c => gradeCat(r, c, picks)).concat([gradeOrder(r)]);
+  const raw = r1(results.reduce((a, x) => a + x.earned, 0));
+  /* Every press of Check counts as an attempt. Final = best build score minus deductions for all re-checks. */
+  const attempts = (state.attempts[r.id] || 0) + 1;
+  state.attempts[r.id] = attempts;
+  const bestRaw = Math.max(raw, state.best[r.id] ? state.best[r.id].raw : 0);
+  const deduction = (attempts - 1) * RETRY_DEDUCTION;
+  const net = Math.max(0, r1(bestRaw - deduction));
+  state.best[r.id] = { net, raw: bestRaw, deduction, attempts };
+  save(); renderTabs(); renderReport();
+
+  const perfect = results.every(x => x.earned === x.max);
+  let html = (perfect ? '<p class="msg ok"><strong>Perfect build!</strong> ' : '<p class="msg bad"><strong>Not quite yet.</strong> ') +
+    'This attempt: ' + raw + ' / ' + drinkMax() + '. Best build score ' + bestRaw + (deduction ? ', minus ' + deduction + ' for ' + (attempts - 1) + ' re-check' + (attempts - 1 === 1 ? '' : 's') + ' = ' + net + ' final points' : ' = ' + net + ' final points (first check, no deduction)') + '.</p><ul>';
+  results.forEach(x => {
+    let status = x.earned === x.max ? "Correct" : (x.earned > 0 ? "Partly correct" : "Needs work");
+    let detail = "";
+    if (x.earned !== x.max) {
+      if (x.order) detail = " (" + x.missing + " step" + (x.missing === 1 ? "" : "s") + " out of place)";
+      else detail = " (" + (x.missing ? x.missing + " needed item" + (x.missing === 1 ? "" : "s") + " missing" : "") + (x.missing && x.wrong ? ", " : "") + (x.wrong ? x.wrong + " item" + (x.wrong === 1 ? "" : "s") + " that do not belong" : "") + ")";
+    }
+    html += "<li><strong>" + x.title + ":</strong> " + status + ", " + r1(x.earned) + " / " + x.max + " pts" + detail + "</li>";
+  });
+  html += "</ul>";
+  if (perfect) html += '<p class="msg info" style="margin-top:.75rem"><strong>Why:</strong> ' + esc(r.why) + "</p>";
+  else html += '<p class="hint" style="margin-top:.5rem">Each time you press Check after the first costs ' + RETRY_DEDUCTION + ' points, even if you change nothing. Your best build score is used, minus the deductions.</p>';
+  document.getElementById("result").innerHTML = html;
+}
+
+/* ---------- Score report (print / save as PDF) ---------- */
+function renderReport() {
+  const rows = RECIPES.map(r => {
+    const b = state.best[r.id];
+    return "<tr><th scope=\"row\">" + esc(r.name) + "</th><td class=\"num\">" + (b ? b.raw : "Not attempted") + "</td><td class=\"num\">" + (b ? b.deduction : "") + "</td><td class=\"num\">" + (b ? b.attempts : "") + "</td><td class=\"num\">" + (b ? b.net : 0) + " / " + drinkMax() + "</td></tr>";
+  }).join("");
+  document.getElementById("reportTable").innerHTML =
+    "<caption>Points by drink</caption><thead><tr><th scope=\"col\">Drink</th><th scope=\"col\" class=\"num\">Build points</th><th scope=\"col\" class=\"num\">Re-check deduction</th><th scope=\"col\" class=\"num\">Attempts</th><th scope=\"col\" class=\"num\">Final points</th></tr></thead><tbody>" + rows +
+    "</tbody><tfoot><tr><th scope=\"row\" colspan=\"4\">Total</th><td class=\"num\"><strong>" + totalScore() + " / " + TOTAL_PTS + "</strong></td></tr></tfoot>";
+  document.getElementById("nameOut").textContent = state.name || "(name not entered)";
+  document.getElementById("dateOut").textContent = new Date().toLocaleDateString(undefined, { year:"numeric", month:"long", day:"numeric" });
+}
+
+function render() { renderTabs(); renderPanel(); renderReport(); }
+
+document.getElementById("studentName").value = state.name || "";
+document.getElementById("studentName").addEventListener("input", e => { state.name = e.target.value; save(); renderReport(); });
+document.getElementById("print").addEventListener("click", () => {
+  if (!state.name) { document.getElementById("studentName").focus(); alert("Type your name first so it appears on your PDF."); return; }
+  window.print();
+});
+document.getElementById("reset").addEventListener("click", () => {
+  if (confirm("Reset ALL progress and scores?")) { const n = state.name; state = { current:0, picks:{}, orders:{}, best:{}, attempts:{}, sig:{}, name:n }; save(); render(); }
+});
+render();
+
+</script>
+</body>
+</html>
